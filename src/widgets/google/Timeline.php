@@ -106,7 +106,7 @@ class Timeline extends Chart
                     "language"=>$this->language,
                     "mapsApiKey"=>$this->mapsApiKey
                 )
-            ),
+            )
             // "Chart",
             // array(
             //     "chartType" => $this->type,

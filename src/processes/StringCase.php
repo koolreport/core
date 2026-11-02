@@ -43,13 +43,27 @@ class StringCase extends Process
      */
     protected function onInit()
     {
+        // Accepted: "upper" => "a, b", "upper" => array("a", "b"), and the reverse shape
+        // "a" => "upper" (column => case), which used to crash in explode().
+        $cases = array("upper", "lower", "first-cap", "all-cap");
+        $params = array();
         foreach ($this->params as $key => $value) {
-            $columnList = explode(",", $value);
-            foreach ($columnList as $k => $v) {
-                $columnList[$k] = trim($v);
+            if (in_array($key, $cases, true)) {
+                $columnList = is_array($value) ? $value : explode(",", $value);
+            } elseif (is_string($value) && in_array($value, $cases, true)) {
+                $columnList = array($key);
+                $key = $value;
+            } else {
+                throw new \InvalidArgumentException(
+                    "StringCase: use one of " . implode(", ", $cases)
+                    . " as keys, e.g. array(\"upper\" => \"productName\")."
+                );
             }
-            $this->params[$key] = $columnList;
+            foreach ($columnList as $v) {
+                $params[$key][] = trim($v);
+            }
         }
+        $this->params = $params;
     }
 
     /**

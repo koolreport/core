@@ -45,6 +45,13 @@ class DifferenceColumn extends Process
     protected function onMetaReceived($metaData)
     {
         foreach ($this->params as $copy => $original) {
+            // Options arrays such as "change" => array("of" => "sales") are not supported and
+            // used to fail with "Cannot access offset of type array".
+            if (!is_string($original)) {
+                throw new \InvalidArgumentException(
+                    "DifferenceColumn: use \"newColumn\" => \"sourceColumn\", e.g. array(\"$copy\" => \"sales\")."
+                );
+            }
             $metaData["columns"][$copy] = $metaData["columns"][$original];
             $metaData["columns"][$copy]["type"] = "number";
         }

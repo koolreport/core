@@ -35,6 +35,9 @@ use \koolreport\core\Utility as Util;
 class RowNumColumn extends Process
 {
     protected $order = 0;
+    // Column => first row number, for columns given as "rank" => 1 or "rank" => array("start" => 1).
+    protected $starts = array();
+    protected $rowIndex = 0;
 
     public function __construct($params = null, $firstRowNumber = 0)
     {
@@ -47,6 +50,25 @@ class RowNumColumn extends Process
         if (is_string($this->params)) {
             $this->params = [ $this->params ];
         }
+        // Besides a list of column names, accept column => first number, the shape
+        // assistants (and people) commonly write: array("rank" => 1) or
+        // array("rank" => array("start" => 1)). It used to fail with "Cannot access offset".
+        $columns = array();
+        foreach ((array)$this->params as $key => $value) {
+            if (is_int($key)) {
+                $columns[] = $value;
+                continue;
+            }
+            $start = is_array($value) ? Util::get($value, "start") : $value;
+            if (!is_numeric($start)) {
+                throw new \InvalidArgumentException(
+                    "RowNumColumn: use new RowNumColumn(\"$key\", 1), or array(\"$key\" => 1) to start at 1."
+                );
+            }
+            $columns[] = $key;
+            $this->starts[$key] = $start + 0;
+        }
+        $this->params = $columns;
     }
 
     protected function onMetaReceived($metaData)
@@ -69,9 +91,12 @@ class RowNumColumn extends Process
     {
         if ($row === null) $row = [];
         foreach ($this->params as $rowNumCol) {
-            $row[$rowNumCol] = $this->order;
+            $row[$rowNumCol] = isset($this->starts[$rowNumCol])
+                ? $this->starts[$rowNumCol] + $this->rowIndex
+                : $this->order;
         }
         $this->order++;
+        $this->rowIndex++;
         $this->next($row);
     }
 }

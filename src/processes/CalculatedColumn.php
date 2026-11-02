@@ -37,6 +37,7 @@
  */
 namespace koolreport\processes;
 use \koolreport\core\Utility;
+use \koolreport\core\ExpressionTemplate;
 use \koolreport\core\Process;
 
 /**
@@ -124,7 +125,10 @@ class CalculatedColumn extends Process
                 $data[$cKey] = $cValue["exp"];
                 break;
             case "string":
-                $expression = $cValue["exp"];
+                // "{column}" placeholders are read as values, never pasted into the code:
+                // see ExpressionTemplate. "{#}" is the row number.
+                $placeholders = array("{#}" => "#");
+                $values = array("#" => $this->rowNum);
                 foreach ($data as $k=>$v) {
                     //This to avoid null in numeric resulting in empty filled cause error
                     Utility::init($this->metaData["columns"], $k, []);
@@ -132,15 +136,10 @@ class CalculatedColumn extends Process
                     if ($type==="number" && $v===null) {
                         $v = 0;
                     }
-                    if (is_string($v) || is_numeric($v)) {
-                        $expression = str_replace("{".$k."}", (string)$v, $expression);
-                    }
+                    $placeholders["{".$k."}"] = $k;
+                    $values[$k] = $v;
                 }
-
-                //predefined row
-                $expression = str_replace("{#}", $this->rowNum, $expression);
-                // echo $expression . ' <br> ';
-                eval('$data[$cKey]='.$expression.';');
+                $data[$cKey] = ExpressionTemplate::evaluate($cValue["exp"], $placeholders, $values);
                 break;
             case "object":
                 $function = $cValue["exp"];

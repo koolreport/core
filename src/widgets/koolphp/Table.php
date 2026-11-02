@@ -22,6 +22,7 @@ namespace koolreport\widgets\koolphp;
 
 use \koolreport\core\DataStore;
 use \koolreport\core\Utility;
+use \koolreport\core\ExpressionTemplate;
 use \koolreport\core\Widget;
 
 /**
@@ -241,8 +242,8 @@ class Table extends Widget implements TableOptions
     {
         $formatValue = Utility::get($format, "formatValue");
         if (is_string($formatValue)) {
-            $fv = $formatValue;
-            eval('$fv=' . str_replace('@value', $value, $formatValue) . ';');
+            // "@value" is read as a value, never pasted into the code: see ExpressionTemplate.
+            $fv = ExpressionTemplate::evaluate($formatValue, array("@value" => "value"), array("value" => $value));
             return Utility::format($fv, $format);
         } else if (is_callable($formatValue)) {
             return $formatValue($value, $row, $cKey);

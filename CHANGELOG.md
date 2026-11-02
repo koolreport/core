@@ -1,6 +1,6 @@
 # Change Log
 
-## Version 6.8.1-dev
+## Version 6.8.1
 1. Security: string expressions in `CalculatedColumn` (`"{price}*{qty}"`) and string `formatValue` in `Table` (`"@value*2"`) no longer evaluate data values as PHP code. Placeholders are now read as values (new `koolreport\core\ExpressionTemplate`), so ordinary expressions give the same results, text values such as names now work in expressions, and each expression is compiled once instead of per row. Upgrading is recommended.
 2. `MySQLDataSource` now reads `host`, `port`, `dbname` and `charset` from a PDO-style `connectionString` (`mysql:host=...;dbname=...`) when those keys are not given. Before, the string was ignored, so the connection had no database and the first query failed with "No database selected". Explicit keys still take precedence.
 

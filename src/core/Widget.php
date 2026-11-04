@@ -697,7 +697,13 @@ class Widget
             $type = str_replace('\\', '/', get_class($this));
             echo "<krwidget widget-name='$this->name' widget-type='$type'"
                 . ($this->themeCssClass ? " class='$this->themeCssClass'" : "") . ">";
-            $this->onRender();
+            // Data values are text: while rendering, jsonEncode() never turns them into code
+            Utility::pushDataStrings($this->dataStore);
+            try {
+                $this->onRender();
+            } finally {
+                Utility::popDataStrings();
+            }
             echo "</krwidget>";
         }
         $this->report->fireEvent("OnWidgetRender", $this);

@@ -315,26 +315,17 @@ class Utility
                     Utility::markJsFunction($v, $marks);
                     break;
                 case "string":
+                    // A value from the widget's data is text, whatever it looks like
+                    if (Utility::isDataString($v)) {
+                        break;
+                    }
                     $declared = Utility::stripJsPrefix($v);
                     if ($declared !== null) {
                         $marks[] = $declared;
                         $obj[$k] = "--js(" . (count($marks) - 1) . ")";
                         break;
                     }
-                    $tsv = trim(strtolower($v));
-                    $isJsFunction = false;
-                    if (
-                        strpos($tsv, "function") === 0
-                        && (strrpos($tsv, "}") === strlen($tsv) - 1
-                            || strrpos($tsv, "()") === strlen($tsv) - 2)
-                    ) $isJsFunction = true;
-                    if (
-                        strpos($tsv, "(") === 0
-                        && strpos($tsv, "=>") !== false
-                    ) {
-                        $isJsFunction = true;
-                    }
-                    if ($isJsFunction) {
+                    if (Utility::looksLikeJs($v)) {
                         $marks[] = trim($v);
                         $obj[$k] = "--js(" . (count($marks) - 1) . ")";
                     }
@@ -342,6 +333,104 @@ class Utility
             }
         }
         return $marks;
+    }
+
+    /**
+     * Whether jsonEncode() would write a string as JavaScript: a `js:`/`javascript:` prefix,
+     * `function (...) {...}` (or ending in `()`), or a parenthesised arrow function
+     *
+     * @param mixed $value The value
+     *
+     * @return bool
+     */
+    public static function looksLikeJs($value)
+    {
+        if (!is_string($value)) {
+            return false;
+        }
+        if (Utility::stripJsPrefix($value) !== null) {
+            return true;
+        }
+        $tsv = trim(strtolower($value));
+        if (
+            strpos($tsv, "function") === 0
+            && (strrpos($tsv, "}") === strlen($tsv) - 1
+                || strrpos($tsv, "()") === strlen($tsv) - 2)
+        ) {
+            return true;
+        }
+        return strpos($tsv, "(") === 0 && strpos($tsv, "=>") !== false;
+    }
+
+    /**
+     * Strings in the data of each widget being rendered that look like JavaScript (a stack:
+     * a widget may render others). jsonEncode() writes a string containing one of them as text,
+     * so data can never become code, while JavaScript written by the developer in options
+     * still works.
+     *
+     * @var array
+     */
+    protected static $dataStrings = array();
+
+    /**
+     * Start rendering a widget: remember the strings in its data that look like JavaScript
+     *
+     * @param mixed $data The widget's rows (or a DataStore), or null
+     *
+     * @return void
+     */
+    public static function pushDataStrings($data)
+    {
+        $found = array();
+        if (is_object($data) && method_exists($data, "data")) {
+            $data = $data->data();
+        }
+        if (is_array($data)) {
+            $collect = function ($rows) use (&$collect, &$found) {
+                foreach ($rows as $key => $value) {
+                    if (is_string($key) && Utility::looksLikeJs($key)) {
+                        $found[trim($key)] = true;
+                    }
+                    if (is_array($value)) {
+                        $collect($value);
+                    } elseif (is_string($value) && Utility::looksLikeJs($value)) {
+                        $found[trim($value)] = true;
+                    }
+                }
+            };
+            $collect($data);
+        }
+        array_push(Utility::$dataStrings, array_keys($found));
+    }
+
+    /**
+     * Done rendering a widget
+     *
+     * @return void
+     */
+    public static function popDataStrings()
+    {
+        array_pop(Utility::$dataStrings);
+    }
+
+    /**
+     * Whether a string contains a data value of a widget being rendered that looks like
+     * JavaScript (it may carry a prefix or suffix added by formatting)
+     *
+     * @param string $value The string
+     *
+     * @return bool
+     */
+    public static function isDataString($value)
+    {
+        foreach (Utility::$dataStrings as $strings) {
+            foreach ($strings as $string) {
+                if (strpos($value, $string) !== false) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     /**

@@ -201,6 +201,72 @@ class Utility
     }
 
     /**
+     * Spread list (array) query params into one bound name per value
+     *
+     * `IN (:ids)` with ":ids" => array(4, 7) becomes `IN (:ids_arr_1,:ids_arr_2)` with a param per
+     * value. Only whole names are replaced, so another param whose name starts with this one
+     * (":ids_all") is left alone. An empty list binds a single NULL: `IN (NULL)` matches nothing,
+     * as an empty list should. In `NOT IN (...)` an empty list cannot be written correctly (it
+     * should match everything), so that case throws and says how to write the condition.
+     *
+     * @param string $query  The SQL
+     * @param array  $params Param name => value
+     *
+     * @return array array($query, $params) with each list replaced by its values' params
+     * @throws \InvalidArgumentException For an empty list used in NOT IN (...)
+     */
+    public static function spreadArrayParams($query, $params)
+    {
+        if (!is_array($params)) {
+            return array($query, array());
+        }
+        $names = array_keys($params);
+        // Longest first, as the binding that follows expects
+        usort(
+            $names,
+            function ($k1, $k2) {
+                return strlen($k2) - strlen($k1);
+            }
+        );
+        foreach ($names as $name) {
+            if (!is_array($params[$name])) {
+                continue;
+            }
+            $values = $params[$name] ? array_values($params[$name]) : array(null);
+            $pattern = '/' . preg_quote($name, '/') . '(?![A-Za-z0-9_])/';
+            if (!$params[$name] && preg_match_all($pattern, $query, $hits, PREG_OFFSET_CAPTURE)) {
+                foreach ($hits[0] as $hit) {
+                    if (preg_match('/\bnot\s+in\s*\(\s*$/i', substr($query, 0, $hit[1]))) {
+                        throw new \InvalidArgumentException(
+                            "The list param $name is empty and used in NOT IN (...), where an empty list "
+                            . "should match every row, which SQL cannot express; leave the condition out "
+                            . "when the list is empty, e.g. (:count = 0 OR column NOT IN ($name))"
+                        );
+                    }
+                }
+            }
+            unset($params[$name]);
+            $width = strlen((string)count($values));
+            $list = array();
+            foreach ($values as $i => $value) {
+                // Pad the order to keep all element names of a list the same length
+                $element = $name . "_arr_" . str_pad($i + 1, $width, "0", STR_PAD_LEFT);
+                $list[] = $element;
+                $params[$element] = $value;
+            }
+            $replacement = implode(",", $list);
+            $query = preg_replace_callback(
+                $pattern,
+                function () use ($replacement) {
+                    return $replacement;
+                },
+                $query
+            );
+        }
+        return array($query, $params);
+    }
+
+    /**
      * Strip the raw-JavaScript prefix from a string value
      *
      * Both `js:` and `javascript:` are accepted and mean the same thing. A

@@ -256,22 +256,7 @@ class PdoDataSource extends DataSource
 
         // Spread array parameters
         $query = $query;
-        foreach ($paNames as $paName) {
-            $paValue = $params[$paName];
-            if (gettype($paValue) === "array") {
-                $numValues = strlen((string)count($paValue));
-                $paramList = [];
-                foreach ($paValue as $i => $value) {
-                    $order = $i + 1;
-                    // Pad order to keep all array param name length equal
-                    $order = str_pad($order, $numValues, "0", STR_PAD_LEFT);
-                    $paArrElName = $paName . "_arr_$order";
-                    $paramList[] = $paArrElName;
-                    $params[$paArrElName] = $value;
-                }
-                $query = str_replace($paName, implode(",", $paramList), $query);
-            }
-        }
+        list($query, $params) = Util::spreadArrayParams($query, $params);
 
         $paNames = array_keys($params);
         usort(

@@ -44,6 +44,9 @@
                         }
                     }   
                     $footerText = Utility::get($meta["columns"][$cKey],"footerText");
+                    if ($this->escapesHtml($meta["columns"][$cKey]) && is_scalar($footerValue)) {
+                        $footerValue = htmlspecialchars((string)$footerValue, ENT_QUOTES | ENT_SUBSTITUTE, "UTF-8");
+                    }
                     if ($footerText!==null) {
                         echo str_replace("@value", (string)$footerValue, (string)$footerText);
                     } else {
@@ -135,7 +138,7 @@
                     }
                     ?>
                         <td rv="<?php echo (in_array(gettype($value),array("array")))?"":htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE);?>" <?php echo ($tdStyle)?"style='$tdStyle'":""; ?> <?php if($tdClass){echo " class='".((gettype($tdClass)=="string")?$tdClass:$tdClass($row,$cKey))."'";} ?>>
-                            <?php echo Table::formatValue($value, $meta["columns"][$cKey], $row, $cKey);?>
+                            <?php echo $this->cellHtml($value, $meta["columns"][$cKey], $row, $cKey);?>
                         </td>
                     <?php
                 }

@@ -32,9 +32,10 @@ use \koolreport\core\Widget;
  * | option | type | default | description |
  * |---|---|---|---|
  * | `clientEvents` | array |  | Settings for table client events |
- * | `columns` | array<string, array{cssStyle?: mixed, decimals?: mixed, displayFormat?: mixed, footer?: mixed, footerText?: mixed, format?: mixed, formatValue?: mixed, label?: mixed, prefix?: mixed, type?: mixed, width?: mixed}> | `array()` | List of columns to display and their settings |
+ * | `columns` | array<string, array{cssStyle?: mixed, decimals?: mixed, displayFormat?: mixed, escapeHtml?: bool, footer?: mixed, footerText?: mixed, format?: mixed, formatValue?: mixed, label?: mixed, prefix?: mixed, type?: mixed, width?: mixed}> | `array()` | List of columns to display and their settings |
  * | `cssClass` | array | `array()` | Set css class for table, row and cell |
  * | `data` | array |  | The table's rows as a PHP array of associative rows. Column types are guessed from the first row. Prefer `dataSource`/`dataStore` for datastore-backed tables. |
+ * | `escapeHtml` | bool | `false` | Show cell text as text: data values that contain HTML (`<`, `&`, quotes) are escaped instead of becoming markup. Applies to cells shown by the default formatting or a string `formatValue`, to group header placeholders and to footer values; a `formatValue` function, which may return HTML on purpose, is left as it is. A column's own `escapeHtml` overrides the table's. Turn it on when the data can contain text written by users. |
  * | `emptyValue` | mixed | `0` | Value rendered in a cell whose data key is missing or `null`. Note: it does NOT replace empty strings or `0` values, only absent/null cells. |
  * | `excludedColumns` | array | `array()` | Column keys to hide from the table. A list of column names that are dropped from the rendered columns. |
  * | `groupCellsInColumns` | array |  | An alias of `removeDuplicate` |
@@ -51,10 +52,11 @@ use \koolreport\core\Widget;
  *
  * @method static mixed create(array{
  *     clientEvents?: array,
- *     columns?: array<string, array{cssStyle?: mixed, decimals?: mixed, displayFormat?: mixed, footer?: mixed, footerText?: mixed, format?: mixed, formatValue?: mixed, label?: mixed, prefix?: mixed, type?: mixed, width?: mixed}>,
+ *     columns?: array<string, array{cssStyle?: mixed, decimals?: mixed, displayFormat?: mixed, escapeHtml?: bool, footer?: mixed, footerText?: mixed, format?: mixed, formatValue?: mixed, label?: mixed, prefix?: mixed, type?: mixed, width?: mixed}>,
  *     cssClass?: array,
  *     data?: array,
  *     emptyValue?: mixed,
+ *     escapeHtml?: bool,
  *     excludedColumns?: array,
  *     groupCellsInColumns?: array,
  *     grouping?: array,
@@ -98,6 +100,7 @@ class Table extends Widget implements TableOptions
     protected $sorting;
 
     protected $emptyValue;
+    protected $escapeHtml;
 
     /**
      * Return the resource settings for table
@@ -125,6 +128,7 @@ class Table extends Widget implements TableOptions
         $this->useDataSource();
         $this->useAutoName("ktable");
         $this->emptyValue = Utility::get($this->params, "emptyValue", 0);
+        $this->escapeHtml = (bool)Utility::get($this->params, "escapeHtml", false);
         $this->clientEvents = Utility::get($this->params, "clientEvents");
         $this->columns = Utility::get($this->params, "columns", array());
 
@@ -253,6 +257,40 @@ class Table extends Widget implements TableOptions
     }
 
     /**
+     * Whether a column's text is escaped: its own "escapeHtml", else the table's
+     *
+     * @param array $column The column settings
+     *
+     * @return bool
+     */
+    public function escapesHtml($column)
+    {
+        return (bool)Utility::get($column, "escapeHtml", $this->escapeHtml);
+    }
+
+    /**
+     * The HTML of a cell: its formatted value, escaped when the column escapes HTML. A
+     * formatValue function is the developer's own HTML and is never escaped.
+     *
+     * @param mixed  $value  The cell value
+     * @param array  $column The column settings
+     * @param array  $row    The row
+     * @param string $cKey   The column key
+     *
+     * @return string
+     */
+    public function cellHtml($value, $column, $row, $cKey)
+    {
+        $html = Table::formatValue($value, $column, $row, $cKey);
+        $formatValue = Utility::get($column, "formatValue");
+        $custom = (!is_string($formatValue) && is_callable($formatValue)) || strpos((string)$cKey, "__custom") === 0;
+        if (!$custom && $this->escapesHtml($column) && is_scalar($html)) {
+            $html = htmlspecialchars((string)$html, ENT_QUOTES | ENT_SUBSTITUTE, "UTF-8");
+        }
+        return $html;
+    }
+
+    /**
      * Group the level
      * 
      * @param array $meta           The metadata
@@ -272,12 +310,24 @@ class Table extends Widget implements TableOptions
         &$result, 
         $level = 0,
         $start = 0, 
-        $previousParams = array()
+        $previousParams = array(),
+        $escapeHtml = false
     ) {
         $keys = array_keys($groupModel);
+        // With escapeHtml, the values put into "top"/"bottom" text templates are escaped
+        $fill = function ($template, $agroup) use ($escapeHtml) {
+            if ($escapeHtml) {
+                foreach ($agroup as $k => $v) {
+                    if (is_scalar($v)) {
+                        $agroup[$k] = htmlspecialchars((string)$v, ENT_QUOTES | ENT_SUBSTITUTE, "UTF-8");
+                    }
+                }
+            }
+            return Utility::strReplace($template, $agroup);
+        };
         $store->breakGroup(
             $keys[$level],
-            function ($store, $localStart) use ($meta, $groupModel, &$result, $keys, $level, $start, $previousParams) {
+            function ($store, $localStart) use ($meta, $groupModel, &$result, $keys, $level, $start, $previousParams, $fill, $escapeHtml) {
                 $by = $keys[$level];
                 $agroup = array_merge(
                     $previousParams,
@@ -311,7 +361,7 @@ class Table extends Widget implements TableOptions
                     $item = array(
                         $start + $localStart,
                         $start + $localStart + $agroup["{count}"],
-                        is_string($startTemplate) ? Utility::strReplace($startTemplate, $agroup) :
+                        is_string($startTemplate) ? $fill($startTemplate, $agroup) :
                         (is_callable($startTemplate) ? $startTemplate($agroup) : $startTemplate),
                         null, null,
                     );
@@ -331,7 +381,7 @@ class Table extends Widget implements TableOptions
                     $item = array(
                         $start + $localStart,
                         $start + $localStart + $agroup["{count}"],
-                        is_string($endTemplate) ? Utility::strReplace($endTemplate, $agroup) :
+                        is_string($endTemplate) ? $fill($endTemplate, $agroup) :
                         (is_callable($endTemplate) ? $endTemplate($agroup) : $endTemplate),
                         null, null,
                     );
@@ -344,7 +394,7 @@ class Table extends Widget implements TableOptions
                     array_unshift($result[$start + $localStart + $agroup["{count}"]], $item);
                 }
                 if ($level < count($keys) - 1) {
-                    Table::groupLevel($meta, $groupModel, $store, $result, $level + 1, $start + $localStart, $previousParams);
+                    Table::groupLevel($meta, $groupModel, $store, $result, $level + 1, $start + $localStart, $previousParams, $escapeHtml);
                 }
             }
         );
@@ -367,7 +417,7 @@ class Table extends Widget implements TableOptions
             }
             $sorts = array_merge($sorts, $this->sorting);
             $this->dataStore->sort($sorts);
-            Table::groupLevel($meta, $this->group, $this->dataStore, $result);
+            Table::groupLevel($meta, $this->group, $this->dataStore, $result, 0, 0, array(), $this->escapeHtml);
             return $result;
         }
         return false;

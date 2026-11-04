@@ -7,6 +7,12 @@
 4. `StringCase` accepts an array of columns (`"upper" => array("name")`) and the column => case form (`"name" => "upper"`). Both used to crash; the documented `"upper" => "name, city"` is unchanged.
 5. `RowNumColumn` accepts column => first number (`array("rank" => 1)` or `array("rank" => array("start" => 1))`). It used to fail with "Cannot access offset of type array"; `new RowNumColumn("rank", 1)` is unchanged.
 6. `DifferenceColumn` explains its parameter shape (`"newColumn" => "sourceColumn"`) when given an options array, instead of failing with "Cannot access offset of type array".
+7. `Table`: new `escapeHtml` option, on the table or on a column. Cell text, group header values and footer values are then shown as text instead of being read as HTML. Use it when the data can contain text entered by users. A `formatValue` function is never escaped, so it can still return HTML. The option is off by default, so existing tables render exactly as before.
+8. List (array) query params, in the PDO, MySQL, PostgreSQL, Oracle and SQL Server data sources:
+   - A param whose name begins with a list param's name (`:status` with `:status_all`) no longer breaks the query with "parameter was not defined".
+   - Lists with string keys work.
+   - An empty list matches nothing (`IN (NULL)`) instead of causing an SQL syntax error.
+   - An empty list in `NOT IN (...)` throws an error explaining how to write the condition: SQL cannot express "not in nothing".
 
 Upgrade notes for 6.8.1:
 - `MySQLDataSource` with a `connectionString` and no `host`: the host, database, port and charset in the string are now used. Before, the string was ignored and the connection went to localhost with no database. If such a configuration worked by accident (every query naming its database, server on localhost), check that the string points at the right server, and note that a `charset=` in it is now applied, which changes how non-ASCII text is decoded.

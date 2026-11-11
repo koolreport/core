@@ -35,8 +35,8 @@ use \koolreport\core\Widget;
  * | `columns` | array<string, array{cssStyle?: mixed, decimals?: mixed, displayFormat?: mixed, escapeHtml?: bool, footer?: mixed, footerText?: mixed, format?: mixed, formatValue?: mixed, label?: mixed, prefix?: mixed, type?: mixed, width?: mixed}> | `array()` | List of columns to display and their settings |
  * | `cssClass` | array | `array()` | Set css class for table, row and cell |
  * | `data` | array |  | The table's rows as a PHP array of associative rows. Column types are guessed from the first row. Prefer `dataSource`/`dataStore` for datastore-backed tables. |
- * | `escapeHtml` | bool | `false` | Show cell text as text: data values that contain HTML (`<`, `&`, quotes) are escaped instead of becoming markup. Applies to cells shown by the default formatting or a string `formatValue`, to group header placeholders and to footer values; a `formatValue` function, which may return HTML on purpose, is left as it is. A column's own `escapeHtml` overrides the table's. Turn it on when the data can contain text written by users. |
  * | `emptyValue` | mixed | `0` | Value rendered in a cell whose data key is missing or `null`. Note: it does NOT replace empty strings or `0` values, only absent/null cells. |
+ * | `escapeHtml` | bool | `false` | Show cell text as text: data values that contain HTML (`<`, `&`, quotes) are escaped instead of becoming markup. Applies to cells shown by the default formatting or a string `formatValue`, to group header placeholders and to footer values; a `formatValue` function, which may return HTML on purpose, is left as it is. A column's own `escapeHtml` overrides the table's. Turn it on when the data can contain text written by users. |
  * | `excludedColumns` | array | `array()` | Column keys to hide from the table. A list of column names that are dropped from the rendered columns. |
  * | `groupCellsInColumns` | array |  | An alias of `removeDuplicate` |
  * | `grouping` | array |  | Group rows by column value. A map of column key => config, or column key => column-name string (shorthand). Config keys: `top`, `bottom`, `calculate`, `css`, `cssClass`, `sort`. |
@@ -48,6 +48,8 @@ use \koolreport\core\Widget;
  * | `showFooter` | mixed |  | Show a footer row with aggregated column values. `"top"` renders the footer above the body; any other truthy value (e.g. `true`, `"bottom"`) renders it below. When unset, the footer is shown if any column sets `footer` or `footerText`; `false` hides it. |
  * | `showHeader` | bool | `true` | Render the `<thead>` (the `headers` group rows and the column-label row). Set `false` to suppress the header entirely. |
  * | `sorting` | array | `array()` | Sort the table by column. An associative map of column name => `"asc"`/`"desc"`, or column name => comparator callable. |
+ *
+ * Also the options of koolreport\core\Widget: `dataSource`, `dataStore`, `jsonRender`, `language`, `name`, `onReady`, `report`, `themeBase`, `themeCssClass`, `withoutLoader`.
  * generated-shape-end emit-shapes.php
  *
  * @method static mixed create(array{
@@ -55,19 +57,29 @@ use \koolreport\core\Widget;
  *     columns?: array<string, array{cssStyle?: mixed, decimals?: mixed, displayFormat?: mixed, escapeHtml?: bool, footer?: mixed, footerText?: mixed, format?: mixed, formatValue?: mixed, label?: mixed, prefix?: mixed, type?: mixed, width?: mixed}>,
  *     cssClass?: array,
  *     data?: array,
+ *     dataSource?: mixed,
+ *     dataStore?: mixed,
  *     emptyValue?: mixed,
  *     escapeHtml?: bool,
  *     excludedColumns?: array,
  *     groupCellsInColumns?: array,
  *     grouping?: array,
  *     headers?: array,
+ *     jsonRender?: mixed,
+ *     language?: mixed,
+ *     name?: mixed,
+ *     onReady?: mixed,
  *     paging?: array,
  *     removeDuplicate?: array,
+ *     report?: mixed,
  *     responsive?: bool,
  *     rowspan?: array,
  *     showFooter?: mixed,
  *     showHeader?: bool,
  *     sorting?: array,
+ *     themeBase?: mixed,
+ *     themeCssClass?: mixed,
+ *     withoutLoader?: mixed,
  * } $params, bool $return = false)
 
  * @category  Core

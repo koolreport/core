@@ -65,18 +65,30 @@ use \koolreport\core\Widget;
  * | `indicatorTitle` | string | `Compared to previous {baseValue}` | Tooltip title for the indicator. `{baseValue}` and `{value}` placeholders are replaced with the formatted values. |
  * | `title` | string |  | The card's title. Accepts a plain string, or a callable `function($value)` returning the title (called with the card's value). |
  * | `value` | mixed |  | The primary value displayed on the card. Accepts a scalar, or a DataStore/DataSource/Process object (its first row's first column is used). |
+ *
+ * Also the options of koolreport\core\Widget: `dataSource`, `dataStore`, `jsonRender`, `language`, `name`, `onReady`, `report`, `themeBase`, `themeCssClass`, `withoutLoader`.
  * generated-shape-end emit-shapes.php
  *
  * @method static mixed create(array{
  *     baseValue?: mixed,
  *     cssClass?: array,
  *     cssStyle?: array,
+ *     dataSource?: mixed,
+ *     dataStore?: mixed,
  *     format?: array,
  *     href?: string,
  *     indicator?: string,
  *     indicatorTitle?: string,
+ *     jsonRender?: mixed,
+ *     language?: mixed,
+ *     name?: mixed,
+ *     onReady?: mixed,
+ *     report?: mixed,
+ *     themeBase?: mixed,
+ *     themeCssClass?: mixed,
  *     title?: string,
  *     value?: mixed,
+ *     withoutLoader?: mixed,
  * } $params, bool $return = false)
 
  * @category  Core

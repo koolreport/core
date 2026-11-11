@@ -36,6 +36,8 @@ use \koolreport\core\Widget;
  * | `title` | string |  | Title of chart |
  * | `type` | string |  | The Google visualization chart class name (e.g. `"ColumnChart"`, `"PieChart"`, `"GeoChart"`). Only honoured on the base `Chart` class; concrete classes set it from their class name. |
  * | `width` | string | `100%` | Width of chart in `px` or `%` |
+ *
+ * Also the options of koolreport\core\Widget: `dataSource`, `dataStore`, `jsonRender`, `name`, `onReady`, `report`, `themeBase`, `themeCssClass`, `withoutLoader`.
  * generated-shape-end emit-shapes.php
  *
  * @method static mixed create(array{
@@ -43,15 +45,24 @@ use \koolreport\core\Widget;
  *     colorScheme?: array,
  *     columns?: array,
  *     data?: array,
+ *     dataSource?: mixed,
+ *     dataStore?: mixed,
  *     height?: string,
+ *     jsonRender?: mixed,
  *     language?: string,
  *     mapsApiKey?: string,
+ *     name?: mixed,
+ *     onReady?: mixed,
  *     options?: array,
  *     pointerOnHover?: bool,
+ *     report?: mixed,
  *     stability?: string,
+ *     themeBase?: mixed,
+ *     themeCssClass?: mixed,
  *     title?: string,
  *     type?: string,
  *     width?: string,
+ *     withoutLoader?: mixed,
  * } $params, bool $return = false)
 
  * @category  Core

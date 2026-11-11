@@ -266,7 +266,9 @@
                 "columns": {
                     "type": "array",
                     "default": "null",
-                    "description": "List of columns and its settings"
+                    "description": "List of columns and its settings",
+                    "verifiedType": "array",
+                    "typeNote": "A list of column names, or column name => settings; a string is not read as columns."
                 },
                 "data": {
                     "type": "array",
@@ -275,7 +277,9 @@
                 "height": {
                     "type": "string",
                     "default": "400px",
-                    "description": "Height of chart in `px` or `%`"
+                    "description": "Height of chart in `px` or `%`",
+                    "verifiedType": "string",
+                    "typeNote": "A CSS length such as \"400px\": the value is written into a CSS style, where a bare number is not a length and browsers ignore it (the chart keeps its default height)."
                 },
                 "language": {
                     "type": "string",
@@ -290,7 +294,9 @@
                 "options": {
                     "type": "array",
                     "default": "array()",
-                    "description": "This is the options for specific charts. It may vary from charts to charts so for more information, please look at example for specific chart below and its options."
+                    "description": "This is the options for specific charts. It may vary from charts to charts so for more information, please look at example for specific chart below and its options.",
+                    "verifiedType": "array",
+                    "typeNote": "Google Charts configuration options; a string is not read."
                 },
                 "pointerOnHover": {
                     "type": "bool",
@@ -312,7 +318,9 @@
                 "width": {
                     "type": "string",
                     "default": "100%",
-                    "description": "Width of chart in `px` or `%`"
+                    "description": "Width of chart in `px` or `%`",
+                    "verifiedType": "string",
+                    "typeNote": "A CSS length such as \"100%\" or \"600px\": the value is written into a CSS style, where a bare number is not a length and browsers ignore it."
                 }
             }
         },
@@ -440,12 +448,16 @@
                 "columns": {
                     "type": "array",
                     "default": "array()",
-                    "description": "List of columns to display and their settings"
+                    "description": "List of columns to display and their settings",
+                    "verifiedType": "array",
+                    "typeNote": "A list of column names, or column name => settings; a string is not read as columns."
                 },
                 "cssClass": {
                     "type": "array",
                     "default": "array()",
-                    "description": "Set css class for table, row and cell"
+                    "description": "Set css class for table, row and cell",
+                    "verifiedType": "array",
+                    "typeNote": "Keys \"table\", \"tr\", \"th\", \"td\", \"tf\"; a string is ignored."
                 },
                 "data": {
                     "type": "array",
@@ -464,7 +476,9 @@
                 "excludedColumns": {
                     "type": "array",
                     "default": "array()",
-                    "description": "Column keys to hide from the table. A list of column names that are dropped from the rendered columns."
+                    "description": "Column keys to hide from the table. A list of column names that are dropped from the rendered columns.",
+                    "verifiedType": "array",
+                    "typeNote": "A list of column names; a string fails on PHP 8 (in_array())."
                 },
                 "groupCellsInColumns": {
                     "type": "array",
@@ -479,11 +493,15 @@
                 "headers": {
                     "type": "array",
                     "default": "array()",
-                    "description": "Extra header rows above the column labels. A list of rows; each row is a map of header text => attribute array (`[\"colSpan\" => \"2\", \"align\" => \"center\"]`), with `label` as an optional override of the text."
+                    "description": "Extra header rows above the column labels. A list of rows; each row is a map of header text => attribute array (`[\"colSpan\" => \"2\", \"align\" => \"center\"]`), with `label` as an optional override of the text.",
+                    "verifiedType": "array",
+                    "typeNote": "A list of header rows; a string renders no header rows."
                 },
                 "paging": {
                     "type": "array",
-                    "description": "Settings for table paging"
+                    "description": "Settings for table paging",
+                    "verifiedType": "array|true",
+                    "typeNote": "false turns paging ON (10 rows a page): leave paging out for no paging."
                 },
                 "removeDuplicate": {
                     "type": "array",
@@ -513,7 +531,9 @@
                 "sorting": {
                     "type": "array",
                     "default": "array()",
-                    "description": "Sort the table by column. An associative map of column name => `\"asc\"`/`\"desc\"`, or column name => comparator callable."
+                    "description": "Sort the table by column. An associative map of column name => `\"asc\"`/`\"desc\"`, or column name => comparator callable.",
+                    "verifiedType": "array",
+                    "typeNote": "Column name => \"asc\" or \"desc\"; false or a string fails on PHP 8 (count(), array_merge())."
                 }
             }
         }

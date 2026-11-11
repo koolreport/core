@@ -469,7 +469,8 @@
                 "groupCellsInColumns": {
                     "type": "array",
                     "default": "$rowspan",
-                    "description": "An alias of `removeDuplicate`"
+                    "description": "An alias of `removeDuplicate`",
+                    "alias": "removeDuplicate"
                 },
                 "grouping": {
                     "type": "array",
@@ -497,7 +498,8 @@
                 "rowspan": {
                     "type": "array",
                     "default": "$removeDuplicate",
-                    "description": "An alias of `removeDuplicate`"
+                    "description": "An alias of `removeDuplicate`",
+                    "alias": "removeDuplicate"
                 },
                 "showFooter": {
                     "type": "mixed",

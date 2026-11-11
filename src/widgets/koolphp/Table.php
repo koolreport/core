@@ -41,7 +41,7 @@ use \koolreport\core\Widget;
  * | `groupCellsInColumns` | array |  | An alias of `removeDuplicate` |
  * | `grouping` | array |  | Group rows by column value. A map of column key => config, or column key => column-name string (shorthand). Config keys: `top`, `bottom`, `calculate`, `css`, `cssClass`, `sort`. |
  * | `headers` | array | `array()` | Extra header rows above the column labels. A list of rows; each row is a map of header text => attribute array (`["colSpan" => "2", "align" => "center"]`), with `label` as an optional override of the text. |
- * | `paging` | array |  | Settings for table paging |
+ * | `paging` | array |  | Settings for table paging: `true`, or an array with `pageSize` (10), `pageIndex` (0) and `align` (`"left"`). `false` or leaving it out shows every row. |
  * | `removeDuplicate` | array | `array()` | List of column names or orders that you want to remove duplicate |
  * | `responsive` | bool | `false` | Wrap the table in a horizontally-scrollable container. |
  * | `rowspan` | array |  | An alias of `removeDuplicate` |
@@ -69,14 +69,14 @@ use \koolreport\core\Widget;
  *     language?: mixed,
  *     name?: mixed,
  *     onReady?: mixed,
- *     paging?: array|true,
+ *     paging?: array|bool,
  *     removeDuplicate?: mixed,
  *     report?: mixed,
  *     responsive?: mixed,
  *     rowspan?: mixed,
  *     showFooter?: mixed,
  *     showHeader?: mixed,
- *     sorting?: array,
+ *     sorting?: array|false,
  *     themeBase?: mixed,
  *     themeCssClass?: mixed,
  *     withoutLoader?: mixed,
@@ -215,6 +215,10 @@ class Table extends Widget implements TableOptions
         $this->showHeader = Utility::get($this->params, "showHeader", true);
 
         $this->paging = Utility::get($this->params, "paging");
+        // false means no paging, as when the option is left out ("paging" => false used to turn paging on)
+        if ($this->paging === false) {
+            $this->paging = null;
+        }
         if ($this->paging !== null) {
             $this->paging = array(
                 "pageSize" => Utility::get($this->paging, "pageSize", 10),
@@ -229,6 +233,11 @@ class Table extends Widget implements TableOptions
         $this->headers = Utility::get($this->params, "headers", array());
         $this->responsive = Utility::get($this->params, "responsive", false);
         $this->sorting = Utility::get($this->params, "sorting", array());
+        // Only column => "asc"/"desc" (or a comparator) sorts; anything else (false, true) means no sorting.
+        // A non-array used to crash in count() on PHP 8.
+        if (!is_array($this->sorting)) {
+            $this->sorting = array();
+        }
 
         $group = Utility::get($this->params, "grouping");
         $this->group = array();

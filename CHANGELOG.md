@@ -14,10 +14,12 @@
    - An empty list matches nothing (`IN (NULL)`) instead of causing an SQL syntax error.
    - An empty list in `NOT IN (...)` throws an error explaining how to write the condition: SQL cannot express "not in nothing".
 9. Security: values from a widget's data are always written into the page as text, even when they look like JavaScript (`function(){...}`, `js:...`). Before, chart widgets could turn such a data value into code. JavaScript written in widget options (function strings and the `js:` prefix) works as before. Upgrading is recommended.
+10. `Table`: `"paging" => false` now means no paging, as when the option is left out. Before, any value turned paging on, so `false` showed 10 rows a page. A `sorting` that is not an array (`false`, `true`) now means no sorting; before, it failed on PHP 8 with `count(): Argument #1 ($value) must be of type Countable|array`.
 
 Upgrade notes for 6.8.1:
 - `MySQLDataSource` with a `connectionString` and no `host`: the host, database, port and charset in the string are now used. Before, the string was ignored and the connection went to localhost with no database. If such a configuration worked by accident (every query naming its database, server on localhost), check that the string points at the right server, and note that a `charset=` in it is now applied, which changes how non-ASCII text is decoded.
 - A report that builds JavaScript functions inside its data rows (rare) must move them to the widget's options: values from data are now always text.
+- `Table` with `"paging" => false`: it now shows every row on one page. Before, it showed 10 rows a page with a pager; to keep that, write `"paging" => true`.
 - String expressions (`CalculatedColumn`, `Table` `formatValue`): values are no longer parsed as PHP literals. A zero-padded number such as `"010"` used in arithmetic now counts as 10, where it was read as octal 8.
 
 ## Version 6.8.0

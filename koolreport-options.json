@@ -499,9 +499,9 @@
                 },
                 "paging": {
                     "type": "array",
-                    "description": "Settings for table paging",
-                    "verifiedType": "array|true",
-                    "typeNote": "false turns paging ON (10 rows a page): leave paging out for no paging."
+                    "description": "Settings for table paging: `true`, or an array with `pageSize` (10), `pageIndex` (0) and `align` (`\"left\"`). `false` or leaving it out shows every row.",
+                    "verifiedType": "array|bool",
+                    "typeNote": "true or array(\"pageSize\" => 10, \"pageIndex\" => 0, \"align\" => \"left\") turns paging on; false or leaving it out shows every row (core 6.8.1; before, false turned paging on too)."
                 },
                 "removeDuplicate": {
                     "type": "array",
@@ -532,8 +532,8 @@
                     "type": "array",
                     "default": "array()",
                     "description": "Sort the table by column. An associative map of column name => `\"asc\"`/`\"desc\"`, or column name => comparator callable.",
-                    "verifiedType": "array",
-                    "typeNote": "Column name => \"asc\" or \"desc\"; false or a string fails on PHP 8 (count(), array_merge())."
+                    "verifiedType": "array|false",
+                    "typeNote": "The Table has no click-to-sort, so true does nothing: give column name => \"asc\" or \"desc\" (or a comparator), or use koolreport\\datagrid\\DataTables for sortable headers. Before core 6.8.1, true or false failed on PHP 8 (count())."
                 }
             }
         }

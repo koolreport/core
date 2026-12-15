@@ -1,37 +1,24 @@
 # Change Log
 
 ## Version 6.8.1
-1. Security: string expressions in `CalculatedColumn` (`"{price}*{qty}"`) and string `formatValue` in `Table` (`"@value*2"`) no longer evaluate data values as PHP code. Placeholders are now read as values (new `koolreport\core\ExpressionTemplate`), so ordinary expressions give the same results, text values such as names now work in expressions, and each expression is compiled once instead of per row. Upgrading is recommended.
-2. `MySQLDataSource` now reads `host`, `port`, `dbname` and `charset` from a PDO-style `connectionString` (`mysql:host=...;dbname=...`) when those keys are not given. Before, the string was ignored, so the connection had no database and the first query failed with "No database selected". Explicit keys still take precedence.
-3. The declared PHP requirement is now `>=7.0` (was `>=5.4`). Core has needed PHP 7.0 since `DataStoreGenerator` (it uses `yield from`), so PHP 5 projects got a version that failed with a parse error; Composer now keeps them on a version that runs. Removed a PHP 7.3-only trailing comma in `google/Timeline` so 7.0 holds for every file.
-4. `StringCase` accepts an array of columns (`"upper" => array("name")`) and the column => case form (`"name" => "upper"`). Both used to crash; the documented `"upper" => "name, city"` is unchanged.
-5. `RowNumColumn` accepts column => first number (`array("rank" => 1)` or `array("rank" => array("start" => 1))`). It used to fail with "Cannot access offset of type array"; `new RowNumColumn("rank", 1)` is unchanged.
-6. `DifferenceColumn` explains its parameter shape (`"newColumn" => "sourceColumn"`) when given an options array, instead of failing with "Cannot access offset of type array".
-7. `Table`: new `escapeHtml` option, on the table or on a column. Cell text, group header values and footer values are then shown as text instead of being read as HTML. Use it when the data can contain text entered by users. A `formatValue` function is never escaped, so it can still return HTML. The option is off by default, so existing tables render exactly as before.
-8. List (array) query params, in the PDO, MySQL, PostgreSQL, Oracle and SQL Server data sources:
-   - A param whose name begins with a list param's name (`:status` with `:status_all`) no longer breaks the query with "parameter was not defined".
-   - Lists with string keys work.
-   - An empty list matches nothing (`IN (NULL)`) instead of causing an SQL syntax error.
-   - An empty list in `NOT IN (...)` throws an error explaining how to write the condition: SQL cannot express "not in nothing".
-9. Security: values from a widget's data are always written into the page as text, even when they look like JavaScript (`function(){...}`, `js:...`). Before, chart widgets could turn such a data value into code. JavaScript written in widget options (function strings and the `js:` prefix) works as before. Upgrading is recommended.
-10. `Table`: `"paging" => false` now means no paging, as when the option is left out. Before, any value turned paging on, so `false` showed 10 rows a page. A `sorting` that is not an array (`false`, `true`) now means no sorting; before, it failed on PHP 8 with `count(): Argument #1 ($value) must be of type Countable|array`.
-
-Upgrade notes for 6.8.1:
-- `MySQLDataSource` with a `connectionString` and no `host`: the host, database, port and charset in the string are now used. Before, the string was ignored and the connection went to localhost with no database. If such a configuration worked by accident (every query naming its database, server on localhost), check that the string points at the right server, and note that a `charset=` in it is now applied, which changes how non-ASCII text is decoded.
-- A report that builds JavaScript functions inside its data rows (rare) must move them to the widget's options: values from data are now always text.
-- `Table` with `"paging" => false`: it now shows every row on one page. Before, it showed 10 rows a page with a pager; to keep that, write `"paging" => true`.
-- String expressions (`CalculatedColumn`, `Table` `formatValue`): values are no longer parsed as PHP literals. A zero-padded number such as `"010"` used in arithmetic now counts as 10, where it was read as octal 8.
-
-## Version 6.8.0
-1. A widget's `dataSource` (or `dataStore`) may now name one of the report's data stores: `"dataSource" => "sales"` means `$this->dataStore("sales")`. Before, a string failed with `count(): Argument #1 ($value) must be of type Countable|array`. A string that names no data store and no callable throws an `InvalidArgumentException` that says what to pass instead. A store name is checked before `is_callable()`, so a store named like a PHP function (`"max"`) is still the store. Added `KoolReport::hasDataStore($name)`, which, unlike `dataStore()`, never creates one.
-2. `Table`: when `showFooter` is not set, the footer row is now shown if any column sets `footer` or `footerText`. Before, those settings were silently ignored unless `showFooter` was also set. An explicit `"showFooter" => false` still hides it.
+1. Fix `CalculatedColumn` string expressions and `Table` string `formatValue` to treat data values as values, not code
+2. Fix `MySQLDataSource` to read host, dbname, port and charset from `connectionString`
+3. Require PHP >= 7.0
+4. `StringCase` accepts an array of columns or column => case
+5. `RowNumColumn` accepts column => start number
+6. `DifferenceColumn` shows a clear error for a wrong parameter shape
+7. Add `escapeHtml` option to `Table`
+8. Fix list query params: param names sharing a prefix, string keys and empty lists
+9. Widgets write data values as text, never as JavaScript; JavaScript in options works as before
+10. `Table`: `"paging" => false` turns paging off; a non-array `sorting` turns sorting off
+11. A widget's `dataSource` can name a data store (`"dataSource" => "sales"`); add `KoolReport::hasDataStore()`
+12. `Table` shows the footer when a column sets `footer` or `footerText`
 
 ## Version 6.7.1
-*Released as 6.7.1 rather than 6.7.0: the 6.7.0 tag was published briefly against the wrong commit and Packagist treats tags as immutable, so the corrected content could not be attached to that version. 6.7.0 was withdrawn and never generally available; this release carries its full content.*
-1. `Utility::jsonEncode()` now treats a `js:` or `javascript:` prefix on a string value as a declaration that the value is JavaScript. The prefix is stripped and whatever follows is emitted as code, so arrow functions (`js:p => p*2`), async arrows and references to a function defined elsewhere (`js:window.helpers.fmt`) all work, not just `function (...) {...}`.
-2. Added the `Utility::mergeDatasets()` and `Utility::rowsToColumns()` data helpers, migrated from `apexcharts` so any package can use them. `\koolreport\apexcharts\Chart::mergeDatasets()` and `::rowsToColumns()` remain as deprecated aliases that forward to these, so existing code keeps working.
-3. Added helper function `Utility::stripJsPrefix()`, which returns a string with its `js:`/`javascript:` prefix removed, or null when it carries neither. Widget templates need it where a value is echoed straight into the page instead of going through `jsonEncode()`, such as client event handlers.
-4. Fixed "Illegal offset type" warnings on PHP 7.4 when a widget receives a nested/associative `dataSource` (for example a tree structure decoded from JSON). `Widget` guessed column meta from row values and could use a non-scalar as an array key; non-scalars are now skipped explicitly. PHP 8 was unaffected because the branch is unreachable there.
+1. Support `js:` and `javascript:` prefix in `Utility::jsonEncode()`
+2. Add `Utility::mergeDatasets()` and `Utility::rowsToColumns()`, moved from apexcharts
+3. Add `Utility::stripJsPrefix()`
+4. Fix "Illegal offset type" warning on PHP 7.4 with a nested `dataSource`
 
 ## Version 6.6.8
 1. Fix PDODataSource in PHP 8.4 when using existing specific PDO connection

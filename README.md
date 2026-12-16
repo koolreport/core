@@ -14,7 +14,8 @@
 
 # Changelog 
 
-* [Version 6.7.0 (Sep 31st, 2026)](https://www.koolreport.com/docs/koolreport/change_log/#version-6.7.0)
+* [Version 6.8.1 (Dec 15th, 2026)](https://www.koolreport.com/docs/koolreport/change_log/#version-6.8.1)
+* [Version 6.7.1 (Sep 8th, 2026)](https://www.koolreport.com/docs/koolreport/change_log/#version-6.7.1)
 * [Version 6.1.0 (Mar 31st, 2023)](https://www.koolreport.com/docs/koolreport/change_log/#version-6.1.0)
 * [Version 6.0.1 (Oct 03rd, 2022)](https://www.koolreport.com/docs/koolreport/change_log/#version-6.0.1)
 * [Version 6.0.0 (Sept 23rd, 2022)](https://www.koolreport.com/docs/koolreport/change_log/#version-6.0.0)
@@ -55,7 +56,7 @@
 # Get started
 
 ## System Requirement
-1. PHP 5.4 or higher
+1. PHP 7.0 or higher, tested on PHP 7.4 to 8.5
 
 ## Installation
 
@@ -227,6 +228,16 @@ KoolReport publishes a reference written for AI assistants such as Claude, Curso
 class names, data source settings, package recipes and common mistakes. Add `llms-full.txt` to
 your assistant's context (or point it at the URL) before asking it to write a report. In our
 tests it raised the share of AI-written reports that ran correctly on the first try.
+
+To set up Claude Code, Cursor or Copilot in your project with KoolReport's guidance and its MCP server:
+
+```
+$ composer require --dev koolreport/mcp
+$ vendor/bin/koolreport ai install            # shows what it would change
+$ vendor/bin/koolreport ai install --write    # writes it
+```
+
+See the [AI assistants guide](https://www.koolreport.com/docs/ai/overview/).
 
 # Licenses
 The KoolReport is licensed under MIT License.

@@ -238,9 +238,11 @@ class Card extends Widget implements CardOptions
         if ($this->href) {
             $href = trim($this->href);
             if (strpos($href, "function") === 0) {
-                return 'onclick="javascript: var __cardclick='.$href.';__cardclick();" ';
+                // a function written by the developer; HTML-escaped because it sits in an attribute
+                return 'onclick="javascript: var __cardclick=' . htmlspecialchars($href, ENT_QUOTES) . ';__cardclick();" ';
             } else {
-                return 'onclick="window.location.href=\''.$href.'\';" ';
+                // a URL: a JavaScript string, so quotes in it cannot end the string
+                return 'onclick="window.location.href=' . htmlspecialchars(json_encode($href), ENT_QUOTES) . ';" ';
             }
         }
         return null;

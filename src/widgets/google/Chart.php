@@ -246,6 +246,9 @@ class Chart extends Widget implements ChartOptions
                 break;
         }
         //The (n-1) above is because in Javascript, month start from 0 to 11
+        if ($value === null || $value === "") {
+            return "null";   // no date: an empty point, as an unreadable date gives (and no PHP 8.1+ deprecation)
+        }
         $date = \DateTime::createFromFormat($format, $value);
 
         if ($date) {

@@ -43,10 +43,11 @@ use \koolreport\core\Utility;
                                 echo $this->newClientDate($row[$cKey], $column) . ",";
                                 break;
                             case "number":
-                                echo CJSON::encode(array(
-                                    "v" => $row[$cKey],
+                                // A number start or end: the value, and the text the tooltip shows
+                                echo json_encode(array(
+                                    "v" => $row[$cKey] !== null ? floatval($row[$cKey]) : null,
                                     "f" => Utility::format($row[$cKey], $column),
-                                ));
+                                )) . ",";
                                 break;
                             case "string":
                             default:

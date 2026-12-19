@@ -204,10 +204,15 @@ class Card extends Widget implements CardOptions
     {
         if (is_callable($format)) {
             return $format($value);
-        } else {
-            $format["type"] = "number";
-            return Utility::format($value, $format);
         }
+        if (is_string($value) && !is_numeric($value)) {
+            // A text value (e.g. the top product's name) is shown as it is, escaped; number formatting made it 0
+            return Utility::get($format, "prefix", "")
+                . htmlspecialchars($value, ENT_QUOTES, "UTF-8")
+                . Utility::get($format, "suffix", "");
+        }
+        $format["type"] = "number";
+        return Utility::format($value, $format);
     }
 
     /**

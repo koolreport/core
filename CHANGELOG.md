@@ -1,5 +1,11 @@
 # Change Log
 
+## Version 6.8.2
+1. `Card` writes `href` safely into its onclick attribute (a URL as a JavaScript string; a function HTML-escaped)
+2. Google charts show a null or empty date as an empty point, without a PHP 8.1+ deprecation
+3. Google `Timeline` draws number columns (numeric start and end); before, a number column stopped the page with "Class CJSON not found"
+4. `Card` shows a text value (such as a name) as text, HTML-escaped, with its prefix and suffix; before, it showed 0
+
 ## Version 6.8.1
 1. Fix `CalculatedColumn` string expressions and `Table` string `formatValue` to treat data values as values, not code
 2. Fix `MySQLDataSource` to read host, dbname, port and charset from `connectionString`

@@ -5,6 +5,7 @@
 2. Google charts show a null or empty date as an empty point, without a PHP 8.1+ deprecation
 3. Google `Timeline` draws number columns (numeric start and end); before, a number column stopped the page with "Class CJSON not found"
 4. `Card` shows a text value (such as a name) as text, HTML-escaped, with its prefix and suffix; before, it showed 0
+5. A negative number with a prefix is formatted with the minus sign first (`-$1,234`; before, `$-1,234`), in tables and wherever `Utility::format` is used
 
 ## Version 6.8.1
 1. Fix `CalculatedColumn` string expressions and `Table` string `formatValue` to treat data values as values, not code

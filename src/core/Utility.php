@@ -145,8 +145,11 @@ class Utility
                 );
                 $prefix = Utility::get($format, "prefix", "");
                 $suffix = Utility::get($format, "suffix", "");
-                return $prefix
-                    . number_format((float)$value, $decimals, $dec_point, $thousand_sep)
+                // A negative number takes its minus sign before the prefix: -$1,234, not $-1,234
+                $number = (float)$value;
+                $sign = round($number, (int)$decimals) < 0 ? "-" : "";
+                return $sign . $prefix
+                    . number_format(abs($number), $decimals, $dec_point, $thousand_sep)
                     . $suffix;
                 break;
             case "string":

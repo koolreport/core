@@ -223,7 +223,8 @@ class Card extends Widget implements CardOptions
     protected function calculateIndicator($value, $baseValue, $indicator)
     {
         if ($indicator == "percent") {
-            if ($baseValue !== null && $baseValue !== 0) {
+            // 0.0 and "0" (how databases give a zero sum) are zero too
+            if (is_numeric($baseValue) && (float)$baseValue !== 0.0) {
                 return ($value - $baseValue) * 100 / $baseValue;
             }
         } else if ($indicator=="different") {

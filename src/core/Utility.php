@@ -98,6 +98,25 @@ class Utility
     }
 
     /**
+     * Read a date written in a format, as DateTime::createFromFormat() does. A month without a day
+     * is read as its first day: PHP takes today's, which on a 31st moves "2021-02" into March
+     *
+     * @param string $format The format the value is written in
+     * @param mixed  $value  The value
+     *
+     * @return \DateTime|false The date, false if the value is not in this format
+     */
+    public static function parseDate($format, $value)
+    {
+        // what the format reads, without its escaped characters
+        $reads = preg_replace('/\\\\./s', "", (string)$format);
+        if (is_scalar($value) && preg_match('/[mnMF]/', $reads) && !preg_match('/[djzU+]/', $reads)) {
+            return \DateTime::createFromFormat($format . " d", $value . " 01");
+        }
+        return \DateTime::createFromFormat($format, $value);
+    }
+
+    /**
      * Format the value with provided format settings
      *
      * @param mixed $value  Value we want to format
@@ -171,7 +190,7 @@ class Utility
                     : Utility::get($format, "format", "H:i:s");
                 $displayFormat = Utility::get($format, "displayFormat");
                 if ($displayFormat && $value) {
-                    if ($fvalue = \DateTime::createFromFormat($dateFormat, $value)) {
+                    if ($fvalue = static::parseDate($dateFormat, $value)) {
                         return $fvalue->format($displayFormat);
                     }
                 }

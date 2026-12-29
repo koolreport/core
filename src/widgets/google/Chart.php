@@ -249,10 +249,10 @@ class Chart extends Widget implements ChartOptions
         if ($value === null || $value === "") {
             return "null";   // no date: an empty point, as an unreadable date gives (and no PHP 8.1+ deprecation)
         }
-        $date = \DateTime::createFromFormat($format, $value);
+        $date = Util::parseDate($format, $value);
 
         if ($date) {
-            return "function() {return new Date(" . \DateTime::createFromFormat($format, $value)->format($toFormat) . ");}()";
+            return "function() {return new Date(" . $date->format($toFormat) . ");}()";
         }
         return "null";
     }

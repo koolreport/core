@@ -1,5 +1,9 @@
 # Change Log
 
+## Version 6.8.3
+1. A month without a day (format `Y-m`, value `2021-02`) is read as its first day in `DateTimeFormat`, `TimeBucket`, `DataStore::filter`, Google charts and `Utility::format`; before, PHP filled in today's day, so on the 29th to 31st of a month February was shown as March (and June as July, in the next quarter)
+2. New `Utility::parseDate($format, $value)`, which reads dates this way
+
 ## Version 6.8.2
 1. `Card` writes `href` safely into its onclick attribute (a URL as a JavaScript string; a function HTML-escaped)
 2. Google charts show a null or empty date as an empty point, without a PHP 8.1+ deprecation

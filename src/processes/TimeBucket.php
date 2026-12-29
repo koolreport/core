@@ -135,7 +135,7 @@ class TimeBucket extends Process
                 //Only if the value of column is not empty
                 $format = Utility::get($this->metaData["columns"][$cName], "format");
 
-                $datetime = ($format) ? \DateTime::createFromFormat($format, $data[$cName]) : new \DateTime($data[$cName]);
+                $datetime = ($format) ? Utility::parseDate($format, $data[$cName]) : new \DateTime($data[$cName]);
 
                 $data[$cName] = $datetime->format($cParams["formatString"]);
                 if ($cParams["bucket"] == "quarter") {

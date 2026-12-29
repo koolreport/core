@@ -339,13 +339,13 @@ class DataStore extends Node implements IteratorAggregate, ArrayAccess
                     $dtFormat = Utility::get($this->metaData["columns"][$cName], "format", "H:i:s");
                     break;
             }
-            $value =  \DateTime::createFromFormat($dtFormat, $value);
+            $value =  Utility::parseDate($dtFormat, $value);
         }
 
         foreach ($this->rows as $row) {
             $columnValue = $row[$cName];
             if ($dtFormat !== null) {
-                $columnValue =  \DateTime::createFromFormat($dtFormat, $columnValue);
+                $columnValue =  Utility::parseDate($dtFormat, $columnValue);
             }
             switch ($operator) {
                 case "=":

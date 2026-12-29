@@ -102,7 +102,7 @@ class DateTimeFormat extends Process
             $from = Utility::get($cParams, "from", "Y-m-d H:i:s");
             $to = Utility::get($cParams, "to", "Y-m-d H:i:s");
             if ($data[$cName] && $from != $to) {
-                $obj = \DateTime::createFromFormat($from, $data[$cName]);
+                $obj = Utility::parseDate($from, $data[$cName]);
                 $data[$cName] = ($obj) ? $obj->format($to) : null;
             }
         }

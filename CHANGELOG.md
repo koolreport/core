@@ -1,5 +1,8 @@
 # Change Log
 
+## Version 6.8.4
+1. `Table` shows a text `emptyValue` (such as `""` or `"-"`) as it is in number columns too; before, a number column made it 0. Without the setting nothing changes: 0
+
 ## Version 6.8.3
 1. A month without a day (format `Y-m`, value `2021-02`) is read as its first day in `DateTimeFormat`, `TimeBucket`, `DataStore::filter`, Google charts and `Utility::format`; before, PHP filled in today's day, so on the 29th to 31st of a month February was shown as March (and June as July, in the next quarter)
 2. New `Utility::parseDate($format, $value)`, which reads dates this way

@@ -302,8 +302,10 @@ class Table extends Widget implements TableOptions
      */
     public function cellHtml($value, $column, $row, $cKey)
     {
-        $html = Table::formatValue($value, $column, $row, $cKey);
         $formatValue = Utility::get($column, "formatValue");
+        // a text for "there is nothing" is shown as it is; a number column would make it 0
+        $nothing = !$formatValue && is_string($this->emptyValue) && !is_numeric($this->emptyValue) && $value === $this->emptyValue;
+        $html = $nothing ? $value : Table::formatValue($value, $column, $row, $cKey);
         $custom = (!is_string($formatValue) && is_callable($formatValue)) || strpos((string)$cKey, "__custom") === 0;
         if (!$custom && $this->escapesHtml($column) && is_scalar($html)) {
             $html = htmlspecialchars((string)$html, ENT_QUOTES | ENT_SUBSTITUTE, "UTF-8");

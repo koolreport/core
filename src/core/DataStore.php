@@ -1129,8 +1129,9 @@ class DataStore extends Node implements IteratorAggregate, ArrayAccess
                 $cmp = 0;
                 foreach ($sorts as $sort => $direction) {
                     if (is_string($direction)) {
+                        // not a difference: usort() cuts it to a whole number, and 0.0 is not 0
                         $cmp = is_numeric($a[$sort]) && is_numeric($b[$sort]) ?
-                            $a[$sort] - $b[$sort] : strcmp($a[$sort], $b[$sort]);
+                            $a[$sort] <=> $b[$sort] : strcmp($a[$sort], $b[$sort]);
                         $cmp = $direction === 'asc' ? $cmp : -$cmp;
                     } else if (is_callable($direction)) {
                         $cmp = $direction($a[$sort], $b[$sort]);

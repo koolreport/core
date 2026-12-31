@@ -63,4 +63,23 @@ class GroupTest extends \Codeception\Test\Unit
             "area"=>"A1,B2",
         ),$rows[0]);
     }
+
+    public function testManyGroupsAllArriveInOrder()
+    {
+        $data = array();
+        for ($i = 0; $i < 20000; $i++) {
+            $data[] = array("key"=>sprintf("k%05d", $i * 7919 % 10000), "amount"=>1);
+        }
+        $source = new \koolreport\datasources\ArrayDataSource(array("data"=>$data));
+        $store = $source->pipe(new Group(["by"=>"key", "sum"=>"amount"]))
+        ->pipe(new \koolreport\core\DataStore)
+        ->requestDataSending();
+
+        $rows = $store->toArray();
+
+        $this->assertCount(10000, $rows);
+        $this->assertSame("k00000", $rows[0]["key"]);
+        $this->assertSame("k09999", $rows[9999]["key"]);
+        $this->assertSame(20000, array_sum(array_column($rows, "amount")));
+    }
 }

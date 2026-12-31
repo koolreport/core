@@ -205,7 +205,15 @@ class Group extends Process
         if ($this->sort) {
             ksort($this->gData, SORT_STRING);
         }
-        while ($item = array_shift($this->gData)) {
+        // Each row is taken out before it is sent on, to free its memory. (array_shift would
+        // renumber all remaining rows each time: very slow with many of them.)
+        reset($this->gData);
+        while (($key = key($this->gData)) !== null) {
+            $item = $this->gData[$key];
+            unset($this->gData[$key]);
+            if (!$item) {
+                break;
+            }
             $this->next($item);
         }
     }

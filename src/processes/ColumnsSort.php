@@ -95,7 +95,7 @@ class ColumnsSort extends Process
                         $cmp = 0;
                         if (is_string($sort)) {
                             $cmp = is_numeric($a) && is_numeric($b) ?
-                            $a - $b : strcmp($a, $b);
+                            $a <=> $b : strcmp($a, $b);
                             $cmp = $sort === 'asc' ? $cmp : -$cmp;
                         } else if (is_callable($sort)) {
                             $cmp = $sort($a, $b);
@@ -116,7 +116,7 @@ class ColumnsSort extends Process
                         $b = isset($meta[$b]['label']) ? $meta[$a]['label'] : '';
                         if (is_string($sort)) {
                             $cmp = is_numeric($a) && is_numeric($b) ?
-                            $a - $b : strcmp($a, $b);
+                            $a <=> $b : strcmp($a, $b);
                             $cmp = $sort === 'asc' ? $cmp : -$cmp;
                         } else if (is_callable($sort)) {
                             $cmp = $sort($a, $b);

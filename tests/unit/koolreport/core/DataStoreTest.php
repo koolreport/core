@@ -167,4 +167,22 @@ class DataStoreTest extends \Codeception\Test\Unit
 
         $this->assertEquals($store->toArray(),$data);
     }
+
+    public function testSortDecimalsThatDifferByLessThanOne()
+    {
+        $store = new DataStore(array(
+            array("n"=>1.7,"name"=>"b"),
+            array("n"=>1.2,"name"=>"c"),
+            array("n"=>1.9,"name"=>"a"),
+            array("n"=>"1.2","name"=>"a"),
+            array("n"=>-0.5,"name"=>"a"),
+        ));
+        $this->assertEquals("-0.5a 1.2a 1.2c 1.7b 1.9a", $this->said($store->sort(array("n"=>"asc","name"=>"asc"))));
+        $this->assertEquals("1.9a 1.7b 1.2c 1.2a -0.5a", $this->said($store->sort(array("n"=>"desc","name"=>"desc"))));
+    }
+
+    private function said($store)
+    {
+        return implode(" ", array_map(function($row) { return $row["n"].$row["name"]; }, $store->data()));
+    }
 }

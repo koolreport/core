@@ -1,5 +1,9 @@
 # Change Log
 
+## Version 6.8.5 (not released)
+1. `Group` and `AggregatedColumn` are much faster with many groups or rows: 80,000 groups take 0.1 seconds instead of 6.6. The results are the same
+2. `DataStore::sort`, `sortBy`, the `sorting` of `Table` and `ColumnsSort` put decimals that differ by less than 1 in the right order (1.2, 1.7, 1.9; before, they stayed as they came), and rows with equal decimals are sorted by the next column
+
 ## Version 6.8.4
 1. `Table` shows a text `emptyValue` (such as `""` or `"-"`) as it is in number columns too; before, a number column made it 0. Without the setting nothing changes: 0
 

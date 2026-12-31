@@ -153,7 +153,15 @@ class AggregatedColumn extends Process
                 }
             }
         }
-        while ($item = array_shift($this->data)) {
+        // Each row is taken out before it is sent on, to free its memory. (array_shift would
+        // renumber all remaining rows each time: very slow with many of them.)
+        reset($this->data);
+        while (($key = key($this->data)) !== null) {
+            $item = $this->data[$key];
+            unset($this->data[$key]);
+            if (!$item) {
+                break;
+            }
             $this->next($item);
         }
     }
